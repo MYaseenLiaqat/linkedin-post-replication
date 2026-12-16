@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LinkedIn Writing Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #F8FAFC;
+      --card: #FFFFFF;
+      --line: #E2E8F0;
+      --slate: #0F172A;
+      --body: #334155;
+      --muted: #64748B;
+      --blue: #0A66C2;
+      --blue-soft: #EFF6FF;
+      --blue-line: #BFDBFE;
+      --green: #15803D;
+      --red: #B91C1C;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .035);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--body);
+      font: 14px/1.55 Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      width: min(1240px, 100%);
+      min-height: 68px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--slate);
+      color: #FFFFFF;
+      font: 800 17px/1 "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -.08em;
+    }
+    .brand-title {
+      margin: 0;
+      color: var(--slate);
+      font: 700 14px/1.35 "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -.02em;
+    }
+    .brand-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; }
+    .engine-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--body);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .engine-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+
+    .workspace {
+      width: min(1240px, 100%);
+      margin: 30px auto 56px;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .panel-heading {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { color: var(--slate); font-family: "Plus Jakarta Sans", sans-serif; }
+    .panel-heading h1, .panel-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+    .panel-heading p:last-child {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .panel-body { padding: 20px 22px 22px; }
+    .workflow { display: flex; flex-direction: column; gap: 22px; }
+    .step { display: flex; flex-direction: column; gap: 9px; }
+    .step-heading { display: flex; align-items: center; gap: 9px; }
+    .step-badge {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--blue-line);
+      border-radius: 7px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .step-heading label, .step-title {
+      color: var(--slate);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .step-detail {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .field-hint { margin: -2px 0 0; color: var(--muted); font-size: 11.5px; }
+
+    textarea, select, input[type="url"] {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      outline: none;
+      background: #FFFFFF;
+      color: var(--slate);
+      font-size: 12.5px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    textarea, input[type="url"] { padding: 11px 12px; }
+    textarea { min-height: 132px; resize: vertical; line-height: 1.55; }
+    textarea::placeholder, input::placeholder { color: #94A3B8; }
+    select { min-height: 40px; padding: 8px 30px 8px 10px; }
+    textarea:focus, select:focus, input[type="url"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(10, 102, 194, .14);
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      min-height: 112px;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border: 1px dashed #94A3B8;
+      border-radius: var(--radius-sm);
+      background: #FBFDFF;
+      text-align: center;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .dropzone[hidden], .file-chip[hidden] { display: none; }
+    .dropzone input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    .drop-icon {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--blue);
+      font-size: 17px;
+    }
+    .drop-main { margin: 0; color: var(--slate); font-size: 12px; font-weight: 600; }
+    .drop-sub { margin: 3px 0 0; color: var(--muted); font-size: 10.5px; }
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--blue-line);
+      border-radius: var(--radius-sm);
+      background: var(--blue-soft);
+      color: var(--slate);
+      font-size: 11.5px;
+    }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .clear-file {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+    }
+    .clear-file:hover { color: var(--red); }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .control-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+    .control-field label {
+      color: var(--body);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .form-footer { display: flex; flex-direction: column; gap: 10px; }
+    .primary-button {
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid var(--slate);
+      border-radius: var(--radius-sm);
+      background: var(--slate);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background .15s ease, transform .08s ease;
+    }
+    .primary-button:hover { background: #1E293B; }
+    .primary-button:active { transform: translateY(1px); }
+    .primary-button:disabled { cursor: wait; opacity: .7; }
+    .status-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+    }
+    .status-banner.ok { display: block; background: #F0FDF4; color: var(--green); }
+    .status-banner.error { display: block; background: #FEF2F2; color: var(--red); }
+
+    .preview-column { position: sticky; top: 92px; }
+    .preview-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .counter {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font: 500 10.5px/1.2 "JetBrains Mono", monospace;
+      white-space: nowrap;
+    }
+    .counter.warn { border-color: #FECACA; background: #FEF2F2; color: var(--red); }
+    .feed-card {
+      margin: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #FFFFFF;
+    }
+    .post-copy {
+      min-height: 255px;
+      padding: 2px 1px 3px;
+      color: #1F2937;
+      font: 400 14.5px/1.65 Inter, sans-serif;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .post-copy.placeholder { color: #94A3B8; font-style: italic; }
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px 17px;
+    }
+    .copy-button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--slate);
+      border-radius: 8px;
+      background: var(--slate);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .copy-button:hover { background: #1E293B; }
+    .copy-button:disabled { cursor: not-allowed; opacity: .45; }
+    .copy-feedback { color: var(--green); font-size: 11px; font-weight: 600; }
+    details.audit {
+      margin: 0 20px 20px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+    details.audit summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--body);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+    details.audit summary::-webkit-details-marker { display: none; }
+    details.audit summary::after { color: var(--blue); content: "+"; font-size: 16px; }
+    details.audit[open] summary::after { content: "−"; }
+    #parsedOut {
+      max-height: 230px;
+      margin: 10px 0 0;
+      padding: 12px;
+      overflow: auto;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font: 400 10.5px/1.55 "JetBrains Mono", monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; max-width: 720px; margin-top: 22px; }
+      .preview-column { position: static; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 11px 16px; }
+      .brand-subtitle { display: none; }
+      .engine-status { padding: 6px 8px; font-size: 10px; }
+      .workspace { padding: 0 14px; gap: 16px; }
+      .panel-heading { padding: 17px 17px; }
+      .panel-body { padding: 17px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .feed-card { margin: 14px; padding: 15px; }
+      .preview-actions { padding: 0 14px 15px; }
+      details.audit { margin: 0 14px 16px; }
+      .post-copy { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">in</div>
+        <div>
+          <p class="brand-title">LinkedIn Writing Studio</p>
+          <p class="brand-subtitle">A better draft starts with a clear blueprint.</p>
+        </div>
+      </div>
+      <div class="engine-status" aria-live="polite">
+        <span class="engine-dot" id="engineDot"></span>
+        <span id="activeEngineBadge">Gemini Cloud</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Content blueprint and source">
+      <header class="panel-heading">
+        <p class="eyebrow">Writing workspace</p>
+        <h1>Content Blueprint &amp; Source</h1>
+        <p>Bring a reference, add the facts, and shape the voice of your draft.</p>
+      </header>
+
+      <form class="panel-body workflow" id="form">
+        <section class="step">
+          <div class="step-heading">
+            <span class="step-badge">01</span>
+            <label for="refPosts">Reference LinkedIn Post(s)</label>
+            <span class="step-detail">Paste or fetch</span>
+          </div>
+          <input
+            type="url"
+            id="refUrl"
+            name="reference_url"
+            placeholder="https://www.linkedin.com/posts/... or https://lnkd.in/..."
+            aria-label="Optional LinkedIn reference URL"
+          />
+          <textarea
+            id="refPosts"
+            rows="5"
+            placeholder="Paste one or more posts to define the hook, pacing, voice, and CTA..."
+          ></textarea>
+        </section>
+
+        <section class="step">
+          <div class="step-heading">
+            <span class="step-badge">02</span>
+            <label for="fileInput">Structured Data File</label>
+            <span class="step-detail">Optional with notes</span>
+          </div>
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <input type="file" id="fileInput" accept=".xlsx,.csv,.exr,.xml,.txt" />
+            <span>
+              <span class="drop-icon" aria-hidden="true">↑</span>
+              <span class="drop-main">Drop a source file here or browse</span>
+              <span class="drop-sub">.xlsx · .csv · .exr · .xml · .txt</span>
+            </span>
+          </label>
+          <div class="file-chip" id="fileChip" hidden>
+            <span class="file-name" id="fileName"></span>
+            <button type="button" class="clear-file" id="clearFileBtn" aria-label="Remove selected file">&times;</button>
+          </div>
+        </section>
+
+        <section class="step">
+          <div class="step-heading">
+            <span class="step-badge">03</span>
+            <label for="notes">Steering Notes or Raw Facts</label>
+            <span class="step-detail">Optional with a file</span>
+          </div>
+          <textarea
+            id="notes"
+            rows="4"
+            placeholder="Add focus instructions, key facts, client context, or raw story notes..."
+          ></textarea>
+        </section>
+
+        <section class="step">
+          <div class="step-heading">
+            <span class="step-badge">04</span>
+            <span class="step-title">Generation Controls</span>
+            <span class="step-detail">Tune the draft</span>
+          </div>
+          <div class="control-grid">
+            <div class="control-field">
+              <label for="voice">Voice Perspective</label>
+              <select id="voice" name="voice">
+                <option value="match">Match Reference</option>
+                <option value="first_person">First-Person (I / My)</option>
+                <option value="team">Agency / Team (We / Our)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="hookStyle">Hook Style</label>
+              <select id="hookStyle" name="hook_style">
+                <option value="match">Match Reference</option>
+                <option value="contrast">Timeline / Contrast</option>
+                <option value="metric">Metric-First</option>
+                <option value="contrarian">Contrarian</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="mode">Engine</label>
+              <select id="mode" name="mode">
+                <option value="gemini">Cloud (Google Gemini API)</option>
+                <option value="offline">Offline (Local)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <div class="form-footer">
+          <button type="submit" class="primary-button" id="submitBtn">Generate LinkedIn Draft</button>
+          <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="preview-column" aria-label="LinkedIn feed preview">
+      <div class="panel">
+        <header class="panel-heading preview-heading">
+          <div>
+            <p class="eyebrow">Live composition</p>
+            <h2>LinkedIn Feed Preview</h2>
+            <p>Review your opening and the full post in a familiar feed layout.</p>
+          </div>
+          <span class="counter" id="charCount">0 / 3,000</span>
+        </header>
+
+        <article class="feed-card" aria-label="Post preview card">
+          <div class="post-copy placeholder" id="postOut">Your LinkedIn draft will appear here after generation.</div>
+        </article>
+
+        <div class="preview-actions">
+          <button type="button" class="copy-button" id="copyBtn" disabled>Copy Post</button>
+          <span class="copy-feedback" id="copyStatus" aria-live="polite"></span>
+        </div>
+
+        <details class="audit" id="auditBox">
+          <summary>Parsed Source Payload (Audit)</summary>
+          <pre id="parsedOut">No source data parsed yet.</pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let selectedFile = null;
+    let currentPost = "";
+
+    function syncEngineBadge() {
+      const isGemini = $("mode").value === "gemini";
+      $("activeEngineBadge").textContent = isGemini ? "Gemini Cloud" : "Offline Local";
+      $("engineDot").style.background = isGemini ? "#0A66C2" : "#64748B";
+    }
+    $("mode").addEventListener("change", syncEngineBadge);
+    syncEngineBadge();
+
+    function updateFileUI() {
+      const hasFile = Boolean(selectedFile);
+      $("dropzone").hidden = hasFile;
+      $("fileChip").hidden = !hasFile;
+      if (selectedFile) {
+        $("fileName").textContent = `${selectedFile.name} · ${(selectedFile.size / 1024).toFixed(1)} KB`;
+      }
+    }
+
+    $("fileInput").addEventListener("change", (event) => {
+      selectedFile = event.target.files[0] || null;
+      updateFileUI();
+    });
+    $("clearFileBtn").addEventListener("click", () => {
+      selectedFile = null;
+      $("fileInput").value = "";
+      updateFileUI();
+    });
+    ["dragenter", "dragover"].forEach((eventName) => {
+      $("dropzone").addEventListener(eventName, (event) => {
+        event.preventDefault();
+        $("dropzone").classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((eventName) => {
+      $("dropzone").addEventListener(eventName, () => $("dropzone").classList.remove("dragover"));
+    });
+    $("dropzone").addEventListener("drop", (event) => {
+      event.preventDefault();
+      selectedFile = event.dataTransfer.files[0] || null;
+      updateFileUI();
+    });
+
+    function showError(message) {
+      $("statusBanner").className = "status-banner error";
+      $("statusBanner").textContent = message;
+    }
+
+    function renderPost(post) {
+      const output = $("postOut");
+      output.classList.remove("placeholder");
+      output.textContent = post;
+      currentPost = post;
+      $("copyBtn").disabled = false;
+      $("charCount").textContent = `${post.length.toLocaleString()} / 3,000`;
+      $("charCount").classList.toggle("warn", post.length > 3000);
+    }
+
+    $("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const referenceUrl = $("refUrl").value.trim();
+      const referencePosts = $("refPosts").value.trim();
+      const notes = $("notes").value.trim();
+      if (!referenceUrl && !referencePosts) {
+        showError("Add reference post text or a LinkedIn post URL to continue.");
+        return;
+      }
+      if (!selectedFile && !notes) {
+        showError("Upload a source file or add steering notes / raw facts.");
+        return;
+      }
+
+      $("statusBanner").className = "status-banner";
+      $("statusBanner").textContent = "";
+      $("copyStatus").textContent = "";
+      $("submitBtn").disabled = true;
+      $("submitBtn").textContent = "Writing your draft...";
+
+      const formData = new FormData();
+      formData.append("reference_posts", referencePosts);
+      formData.append("reference_url", referenceUrl);
+      formData.append("notes", $("notes").value);
+      formData.append("voice", $("voice").value);
+      formData.append("hook_style", $("hookStyle").value);
+      formData.append("mode", $("mode").value);
+      if (selectedFile) formData.append("file", selectedFile);
+
+      try {
+        const response = await fetch("/api/generate", { method: "POST", body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Draft generation failed.");
+
+        $("parsedOut").textContent = data.parsed_data;
+        renderPost(data.generated_post);
+        $("statusBanner").className = "status-banner ok";
+        $("statusBanner").textContent = "Draft ready. Review the hook, facts, and flow before publishing.";
+      } catch (error) {
+        showError(error.message || "Draft generation failed.");
+      } finally {
+        $("submitBtn").disabled = false;
+        $("submitBtn").textContent = "Generate LinkedIn Draft";
+      }
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
+      if (!currentPost) return;
+      try {
+        await navigator.clipboard.writeText(currentPost);
+        $("copyStatus").textContent = "Copied to clipboard";
+      } catch (error) {
+        $("copyStatus").textContent = "Clipboard access was denied";
+      }
+    });
+  </script>
+</body>
+</html>

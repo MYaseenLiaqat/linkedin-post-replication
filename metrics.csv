@@ -1,0 +1,3 @@
+Client,Workflow,Before,After,Timeframe
+Apex Real Estate,Lead Qualification,4 hours/day manual CRM sorting,15 mins/day automated Python + LLM scoring,2 weeks
+MedFlow Clinic,Patient Intake,Paper forms manually typed into Excel,Automated OCR + structured JSON extraction,3 weeks

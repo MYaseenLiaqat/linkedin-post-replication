@@ -1,0 +1,23 @@
+<campaigns>
+  <project>
+    <client>Veloce Freight Systems</client>
+    <industry>Regional Logistics</industry>
+    <bottleneck>Dispatch coordinators spent 3.5 hours every morning manually compiling route delays from 55 drivers</bottleneck>
+    <architecture>Automated webhook ingestion parsed in Python and synced to live Google Sheets and WhatsApp alerts</architecture>
+    <outcome>Cut daily dispatch reporting time by 78% within 12 days and eliminated missed driver check-ins</outcome>
+  </project>
+  <project>
+    <client>Cedar &amp; Loom Home Goods</client>
+    <industry>Direct-to-Consumer E-Commerce</industry>
+    <bottleneck>Customer support agents answered 320 repetitive order-tracking and return-window emails daily</bottleneck>
+    <architecture>Deterministic CSV/API order lookup paired with a policy-grounded Gemini reply drafter</architecture>
+    <outcome>Automated 64% of tier-1 email drafts in 2 weeks with zero refund policy errors</outcome>
+  </project>
+  <project>
+    <client>HarborView Dental Group</client>
+    <industry>Multi-Location Healthcare</industry>
+    <bottleneck>Front-desk staff manually re-typed patient intake PDFs into clinic scheduling software across 4 branches</bottleneck>
+    <architecture>Structured document parser with schema validation feeding directly into clinic records</architecture>
+    <outcome>Saved 14 staff hours per week and reduced intake errors by 92%</outcome>
+  </project>
+</campaigns>
