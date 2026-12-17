@@ -63,13 +63,74 @@ def _local_offline_synthesis(reference_posts: str, source_data: str) -> str:
     )
 
 
+def _fallback_image_prompt(post: str) -> str:
+    topic = re.sub(r"\s+", " ", post).strip()[:500]
+    if not topic:
+        topic = "the central idea of this LinkedIn post"
+
+    return (
+        "Create a medium-wide, eye-level editorial candid photograph inspired by "
+        f"this LinkedIn post: {topic}. Depict people, objects, and a believable "
+        "setting that make the post's central idea clear. Use an authentic, "
+        "thoughtful mood, soft directional daylight, and a restrained, cohesive "
+        "color palette suited to the subject. Keep the composition natural and "
+        "unposed, with realistic details and gentle visual texture. Do not include "
+        "text, logos, interface elements, or staged stock-photo poses."
+    )
+
+
+def _parse_generation_response(response_text: str) -> dict[str, str]:
+    text = (response_text or "").strip()
+    fenced_match = re.fullmatch(
+        r"```(?:json)?\s*(.*?)\s*```",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if fenced_match:
+        text = fenced_match.group(1).strip()
+
+    payload = None
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                payload = json.loads(text[start:end + 1])
+            except json.JSONDecodeError:
+                payload = None
+
+    if isinstance(payload, dict):
+        post = payload.get("post")
+        image_prompt = payload.get("image_prompt")
+        if isinstance(post, str) and post.strip():
+            post = post.strip()
+            if not isinstance(image_prompt, str) or not image_prompt.strip():
+                image_prompt = _fallback_image_prompt(post)
+            return {"post": post, "image_prompt": image_prompt.strip()}
+
+    post_match = re.search(r'"post"\s*:\s*("(?:\\.|[^"\\])*")', text, re.DOTALL)
+    if post_match:
+        try:
+            post = json.loads(post_match.group(1))
+        except json.JSONDecodeError:
+            post = ""
+        if isinstance(post, str) and post.strip():
+            post = post.strip()
+            return {"post": post, "image_prompt": _fallback_image_prompt(post)}
+
+    post = text.strip()
+    return {"post": post, "image_prompt": _fallback_image_prompt(post)}
+
+
 def generate_replicated_post(
     reference_posts: str,
     source_data: str,
     mode: str = "gemini",
     voice: str = "match",
     hook_style: str = "match",
-) -> str:
+) -> dict[str, str]:
     """Write a source-grounded LinkedIn post in the requested reference style."""
     system_prompt = (
         "You are a high-craft LinkedIn writer. Deeply analyze REFERENCE POST(S) and "
@@ -108,8 +169,15 @@ def generate_replicated_post(
         "- `contrast`: open with a clear contrast or before/after tension.\n"
         "- `metric`: lead with a source-backed metric.\n"
         "- `contrarian`: open with a defensible, source-grounded counterpoint.\n\n"
-        "Return ONLY the ready-to-publish LinkedIn post. Use clean `\\n\\n` vertical "
-        "spacing between sections. Do not include markdown fences or commentary."
+        "Also create a detailed visual prompt tailored to the generated post, ready "
+        "to paste into Gemini or Imagen. Specify shot type/framing, subject, setting, "
+        "mood, lighting, and color palette. Use a natural, authentic visual style; "
+        "avoid cliché stock-photo poses, distorted text overlays, and generic AI-look "
+        "phrasing. Do not ask the image model to render text.\n\n"
+        "Return ONLY a valid JSON object with exactly these string fields: "
+        "`post` (the ready-to-publish LinkedIn post, using clean `\\n\\n` vertical "
+        "spacing between sections) and `image_prompt` (the visual creation prompt). "
+        "Do not include markdown fences or commentary."
     )
 
     user_prompt = (
@@ -117,7 +185,7 @@ def generate_replicated_post(
         f"### REQUESTED HOOK STYLE: {hook_style}\n\n"
         f"### REFERENCE LINKEDIN POST(S) TO REPLICATE:\n{reference_posts.strip()}\n\n"
         f"### SOURCE DATA (From uploaded file / notes):\n{source_data.strip()}\n\n"
-        "### GENERATED LINKEDIN POST:"
+        "### GENERATED OUTPUT:"
     )
 
     if mode == "gemini":
@@ -146,7 +214,7 @@ def generate_replicated_post(
                                 temperature=0.65,
                             ),
                         )
-                        return response.text.strip()
+                        return _parse_generation_response(response.text or "")
                     except Exception as exc:
                         error_message = str(exc).lower()
                         is_capacity_error = any(
@@ -185,6 +253,7 @@ def generate_replicated_post(
             timeout=5,
         )
         res.raise_for_status()
-        return res.json().get("response", "").strip()
+        return _parse_generation_response(res.json().get("response", "").strip())
     except Exception:
-        return _local_offline_synthesis(reference_posts, source_data)
+        post = _local_offline_synthesis(reference_posts, source_data)
+        return {"post": post, "image_prompt": _fallback_image_prompt(post)}

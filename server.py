@@ -57,13 +57,18 @@ async def generate(
     combined_source = "\n\n".join(parts)
 
     try:
-        post = generate_replicated_post(
+        generated = generate_replicated_post(
             reference_posts=reference_text,
             source_data=combined_source,
             mode=mode,
             voice=voice,
             hook_style=hook_style,
         )
-        return {"parsed_data": combined_source, "generated_post": post}
+        return {
+            "parsed_data": combined_source,
+            "post": generated["post"],
+            "generated_post": generated["post"],
+            "image_prompt": generated["image_prompt"],
+        }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
