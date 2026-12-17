@@ -1,0 +1,14 @@
+<report>
+  <item>
+    <client>NorthStar Logistics</client>
+    <problem>Manual dispatch updates across 40 drivers took 3 hours daily</problem>
+    <solution>Python webhook parser connected to WhatsApp and Google Sheets</solution>
+    <result>Reduced daily dispatch reporting time by 75% in 10 days</result>
+  </item>
+  <item>
+    <client>BrightCart E-Commerce</client>
+    <problem>Support team was drowning in repetitive order status tickets</problem>
+    <solution>Deterministic CSV order lookup paired with a grounded LLM reply drafter</solution>
+    <result>Automated 60% of tier-1 ticket drafts with zero refund policy errors</result>
+  </item>
+</report>

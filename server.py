@@ -1,3 +1,5 @@
+from dotenv import load_dotenv
+load_dotenv()
 from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -20,6 +22,7 @@ async def generate(
     reference_url: str = Form(""),
     voice: str = Form("match"),
     hook_style: str = Form("match"),
+    template_style: str = Form("dashboard_launch"),
     file: Optional[UploadFile] = File(None),
 ):
     if not reference_url.strip() and not reference_posts.strip():
@@ -63,6 +66,7 @@ async def generate(
             mode=mode,
             voice=voice,
             hook_style=hook_style,
+            template_style=template_style,
         )
         return {
             "parsed_data": combined_source,

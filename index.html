@@ -399,7 +399,7 @@
         <div class="brand-mark" aria-hidden="true">in</div>
         <div>
           <p class="brand-title">LinkedIn Writing Studio</p>
-          <p class="brand-subtitle">A better draft starts with a clear blueprint.</p>
+          <p class="brand-subtitle">Tailored for Engr. Waqas Ahmed · Project Controls &amp; AI</p>
         </div>
       </div>
       <div class="engine-status" aria-live="polite">
@@ -506,6 +506,15 @@
         </section>
 
         <div class="form-footer">
+          <div class="control-field">
+            <label for="templateStyle">Post &amp; Visual Template</label>
+            <select id="templateStyle" name="template_style">
+              <option value="dashboard_launch">Dashboard / Tool Launch (AI + P6)</option>
+              <option value="layered_breakdown">Layered Breakdown / Infographic</option>
+              <option value="build_in_public">Build-in-Public / Case Study</option>
+              <option value="tutorial_promo">Tutorial / Free Class Promo</option>
+            </select>
+          </div>
           <button type="submit" class="primary-button" id="submitBtn">Generate LinkedIn Draft</button>
           <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
         </div>
@@ -648,6 +657,7 @@
       formData.append("notes", $("notes").value);
       formData.append("voice", $("voice").value);
       formData.append("hook_style", $("hookStyle").value);
+      formData.append("template_style", $("templateStyle").value);
       formData.append("mode", $("mode").value);
       if (selectedFile) formData.append("file", selectedFile);
 
